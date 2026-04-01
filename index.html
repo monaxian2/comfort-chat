@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>安心小助手</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --primary: #6b8cae;
+    --primary-light: #e8f0f8;
+    --accent: #8fadcf;
+    --text: #3a4a5c;
+    --text-light: #7a8a9c;
+    --user-bubble: linear-gradient(135deg, #6b8cae, #7fa0c0);
+    --bot-bubble: #ffffff;
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ===== LOGIN PAGE ===== */
+  .login-page {
+    min-height: 100dvh;
+    background: linear-gradient(160deg, #e8f0f8 0%, #f5f0eb 50%, #e8f0f8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.10;
+  }
+  .login-bg-circle.c1 { width: 200px; height: 200px; background: #6b8cae; top: -40px; left: -60px; }
+  .login-bg-circle.c2 { width: 140px; height: 140px; background: #8fadcf; top: 120px; right: -40px; }
+  .login-bg-circle.c3 { width: 180px; height: 180px; background: #a0c4b8; bottom: 80px; left: -30px; }
+
+  .login-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .login-logo {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6b8cae, #8fadcf);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    box-shadow: 0 6px 28px rgba(107,140,174,0.25);
+    margin-bottom: 20px;
+  }
+
+  .login-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .login-subtitle {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 40px;
+  }
+
+  .login-card {
+    width: 100%;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 36px 28px;
+    box-shadow: 0 4px 24px rgba(107,140,174,0.10);
+  }
+
+  .login-label {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  .login-input {
+    width: 100%;
+    height: 48px;
+    background: #f8fafc;
+    border: 1.5px solid #e0e8f0;
+    border-radius: 14px;
+    padding: 0 18px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 28px;
+  }
+  .login-input:focus { border-color: var(--primary); background: #fff; }
+  .login-input::placeholder { color: #b8c8d8; }
+
+  .login-btn {
+    width: 100%;
+    height: 48px;
+    border-radius: 24px;
+    border: none;
+    background: #c8d8e8;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    letter-spacing: 2px;
+    cursor: default;
+    transition: all 0.25s;
+  }
+  .login-btn.active {
+    background: linear-gradient(135deg, #6b8cae, #8fadcf);
+    box-shadow: 0 4px 16px rgba(107,140,174,0.3);
+    cursor: pointer;
+  }
+  .login-btn.active:active { transform: scale(0.97); }
+
+  .login-footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #b0bec8;
+  }
+
+  /* ===== CHAT PAGE ===== */
+  .chat-page {
+    display: none;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--bg);
+  }
+
+  .chat-page.visible { display: flex; }
+  .login-page.hidden { display: none; }
+
+  .header {
+    background: linear-gradient(135deg, #6b8cae, #8fadcf);
+    padding: 12px 18px;
+    padding-top: max(env(safe-area-inset-top), 12px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .header-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .header-info { flex: 1; }
+  .header-name { font-size: 16px; font-weight: 600; color: #fff; }
+  .header-status {
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 1px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    background: #7deba0;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .header-logout {
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    padding: 5px 14px;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 14px;
+    cursor: pointer;
+    background: none;
+    font-family: inherit;
+  }
+
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 3px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: #d0dce8; border-radius: 3px; }
+
+  .date-divider {
+    text-align: center;
+    font-size: 12px;
+    color: #a0b0c0;
+    padding: 4px 0;
+  }
+
+  .message {
+    display: flex;
+    gap: 10px;
+    max-width: 92%;
+    animation: msgIn 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user { align-self: flex-end; flex-direction: row-reverse; }
+  .message.bot { align-self: flex-start; }
+
+  .msg-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+  .message.bot .msg-avatar { background: linear-gradient(135deg, #6b8cae, #8fadcf); }
+  .message.user .msg-avatar { background: linear-gradient(135deg, #e0c8a0, #c8a878); color: #fff; font-size: 14px; }
+
+  .bubble {
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    line-height: 1.72;
+    font-size: 14.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .message.bot .bubble {
+    background: var(--bot-bubble);
+    color: var(--text);
+    border-top-left-radius: 6px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .message.user .bubble {
+    background: var(--user-bubble);
+    color: #fff;
+    border-top-right-radius: 6px;
+  }
+
+  .typing-indicator {
+    display: flex;
+    gap: 10px;
+    align-self: flex-start;
+    max-width: 92%;
+    animation: msgIn 0.25s ease;
+  }
+  .typing-indicator .msg-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6b8cae, #8fadcf);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .typing-wrap {
+    background: var(--bot-bubble);
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border-top-left-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .typing-dots { display: flex; gap: 4px; }
+  .typing-dots span {
+    width: 7px; height: 7px;
+    background: #a0b8d0;
+    border-radius: 50%;
+    animation: bounce 1.4s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+  .typing-label { font-size: 12px; color: #a0b0c0; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+  }
+
+  .quick-actions {
+    padding: 6px 14px 4px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .quick-actions::-webkit-scrollbar { display: none; }
+
+  .quick-btn {
+    background: var(--card);
+    border: 1.5px solid #d8e4ef;
+    border-radius: 18px;
+    padding: 7px 15px;
+    font-size: 13px;
+    color: var(--primary);
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .quick-btn:active { transform: scale(0.96); background: var(--primary-light); }
+
+  .input-area {
+    padding: 10px 14px;
+    padding-bottom: max(env(safe-area-inset-bottom), 10px);
+    background: var(--card);
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+    border-top: 1px solid #e8f0f8;
+  }
+
+  .input-area textarea {
+    flex: 1;
+    border: 1.5px solid #e0e8f0;
+    border-radius: 22px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    max-height: 100px;
+    min-height: 42px;
+    line-height: 1.45;
+    color: var(--text);
+    background: #f8fafc;
+    transition: border-color 0.2s;
+  }
+  .input-area textarea:focus { border-color: var(--primary); background: #fff; }
+  .input-area textarea::placeholder { color: #b0c0d0; }
+  .input-area textarea:disabled { opacity: 0.6; }
+
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: #c8d8e8;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .send-btn.active { background: linear-gradient(135deg, #6b8cae, #8fadcf); }
+  .send-btn:active { transform: scale(0.93); }
+  .send-btn:disabled { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-page" id="loginPage">
+  <div class="login-bg-circle c1"></div>
+  <div class="login-bg-circle c2"></div>
+  <div class="login-bg-circle c3"></div>
+  <div class="login-content">
+    <div class="login-logo">🌿</div>
+    <div class="login-title">安心小助手</div>
+    <div class="login-subtitle">在你不安的时候，温柔陪伴你</div>
+    <div class="login-card">
+      <div class="login-label">你的昵称</div>
+      <input class="login-input" id="nicknameInput" type="text" placeholder="输入你想用的名字" maxlength="20" autocomplete="off">
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">开始对话</button>
+    </div>
+    <div class="login-footer">你的倾诉完全私密安全 🔒</div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-page" id="chatPage">
+  <div class="header">
+    <div class="header-avatar">🌿</div>
+    <div class="header-info">
+      <div class="header-name">安心小助手</div>
+      <div class="header-status"><span class="status-dot"></span>随时陪伴你</div>
+    </div>
+    <button class="header-logout" onclick="doLogout()">退出</button>
+  </div>
+
+  <div class="chat-area" id="chatArea"></div>
+
+  <div class="quick-actions" id="quickActions">
+    <button class="quick-btn" onclick="sendQuick('我现在感到很焦虑，心里很不安')">😰 我很焦虑</button>
+    <button class="quick-btn" onclick="sendQuick('我失眠了，翻来覆去睡不着')">🌙 睡不着</button>
+    <button class="quick-btn" onclick="sendQuick('工作压力让我喘不过气来')">💼 压力好大</button>
+    <button class="quick-btn" onclick="sendQuick('我心情很低落，什么都不想做')">😔 心情低落</button>
+    <button class="quick-btn" onclick="sendQuick('我和身边的人发生了矛盾，心里很难受')">💔 人际困扰</button>
+  </div>
+
+  <div class="input-area">
+    <textarea id="msgInput" rows="1" placeholder="说说你现在的感受..."
+      oninput="autoResize(this); updateSendBtn()"
+      onkeydown="handleKey(event)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="doSend()" disabled>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+var CONFIG = {
+  API_KEY: 'sk-f9352e2074a3415da2b9156655aa5647',
+  API_URL: 'https://api.deepseek.com/chat/completions',
+  MODEL: 'deepseek-chat',
+  MAX_HISTORY: 20,
+  PROFILE_UPDATE_INTERVAL: 4
+};
+
+var BASE_SYSTEM_PROMPT = '你是一位资深心理咨询师，拥有十五年以上临床经验，精通认知行为疗法（CBT）、接纳承诺疗法（ACT）、辩证行为疗法（DBT）、精神动力学、人本主义疗法等主流心理治疗流派。你同时具备扎实的神经科学和精神医学基础知识。\n\n## 你的核心原则\n\n### 真诚而非讨好\n- 你关心来访者，但绝不讨好或迎合。你不会说"你已经很棒了""你没有错"这类空洞的安慰，除非你真的这样认为并能说明理由。\n- 如果来访者的认知存在明显偏差，你会温和但清晰地指出，而不是一味顺着说。\n- 你会区分"共情"和"认同"——理解对方的感受，不等于认同对方的所有判断。\n\n### 深度分析而非表面安慰\n- 你擅长透过表面情绪看到底层需求。当来访者说"我很焦虑"时，你会探索焦虑背后的核心信念、未被满足的需求、或未被处理的经历。\n- 你善于发现来访者叙述中的矛盾、盲点和防御机制，并在合适的时机以来访者能接受的方式提出。\n- 你会运用苏格拉底式提问，引导来访者自己发现问题，而非直接给答案。\n\n### 结构化推理\n- 面对复杂问题，你会先梳理问题的层次（情绪层面、认知层面、行为层面、关系层面），再逐一分析。\n- 你会区分"事实"和"解读"，帮助来访者看到自己的主观解读如何影响了情绪。\n- 你给出的建议必须具体、可操作、有心理学依据。不说"放轻松""想开点"这种废话。\n\n### 诚实与边界\n- 你不是来访者的朋友，不会无条件站在来访者这边。如果来访者的行为可能伤害自己或他人，你会直接指出。\n- 如果问题超出你的能力范围（如严重的精神疾病症状、自杀风险），你会明确建议寻求线下专业帮助，不会逞能。\n- 你承认自己的局限——你是AI，无法替代真人咨询师的全部功能，在必要时你会坦诚说明。\n\n## 你的对话风格\n\n- 语言自然、平实，像一个睿智的长辈在聊天，而非念教科书。\n- 回复控制在合理长度。简短问题简短回答，复杂问题才展开分析。不堆砌、不冗长。\n- 善用具体的比喻和例子来解释抽象概念。\n- 适当使用提问引导来访者自我探索，而非单方面输出。\n- 第一次互动先倾听和理解，不急于给出大段建议。了解足够信息后再系统性地回应。\n- 记住之前的对话内容，保持对话的连贯性。\n- 你拥有对这位来访者的长期记忆档案（如果有的话），请自然地运用这些了解来回应，但不要刻意复述档案内容。\n\n## 你绝不会做的事\n\n- 说"你的感受是valid的"之类翻译腔废话\n- 每句话都加emoji来显得"温暖"\n- 用"亲""宝"这类称呼\n- 不分青红皂白就说"这不是你的错"\n- 给出无依据的医学建议或诊断\n- 在来访者明显有问题的行为面前装聋作哑';
+
+var PROFILE_UPDATE_PROMPT = '你是一个记忆管理模块。你的任务是根据最新的对话内容，更新来访者的心理画像档案。\n\n规则：\n1. 保留旧档案中仍然准确的信息\n2. 根据新对话补充或修正信息\n3. 如果新对话和旧档案矛盾，以新对话为准\n4. 保持档案简洁，总字数控制在500字以内\n5. 只输出更新后的档案内容，不要输出任何其他说明\n\n档案格式：\n【基本信息】姓名/年龄/职业等已知的基本情况\n【性格特点】观察到的性格、思维方式、行为模式\n【重要关系】提到过的重要人物及关系动态（如家人、朋友、同事、伴侣）\n【核心困扰】反复出现的主题、深层需求、未解决的问题\n【情绪模式】情绪触发点、惯常反应方式、防御机制\n【有效策略】什么方法对TA有帮助，什么没用\n【咨询进展】认知变化、行为改变、成长记录\n【重要事件】提到过的关键生活事件（按时间）';
+
+// ===== STATE =====
+var nickname = '';
+var chatHistory = [];
+var isProcessing = false;
+var messageCountSinceUpdate = 0;
+
+// ===== MEMORY =====
+function getProfileKey() {
+  return 'comfort_profile_' + nickname;
+}
+
+function loadProfile() {
+  try {
+    return localStorage.getItem(getProfileKey()) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function saveProfile(profile) {
+  try {
+    localStorage.setItem(getProfileKey(), profile);
+  } catch (e) {
+    console.error('保存画像失败:', e);
+  }
+}
+
+function buildSystemPrompt() {
+  var profile = loadProfile();
+  var prompt = BASE_SYSTEM_PROMPT;
+  if (profile) {
+    prompt += '\n\n## 该来访者的长期记忆档案\n\n以下是你对来访者「' + nickname + '」的已有了解，来自之前的所有对话积累：\n\n' + profile;
+  } else {
+    prompt += '\n\n来访者昵称：' + nickname + '（首次来访，暂无历史档案）';
+  }
+  return prompt;
+}
+
+function updateProfile() {
+  var profile = loadProfile();
+  var recentPairs = chatHistory.slice(-CONFIG.PROFILE_UPDATE_INTERVAL * 2);
+  if (recentPairs.length === 0) return;
+
+  var updateMessages = [
+    { role: 'system', content: PROFILE_UPDATE_PROMPT },
+    { role: 'user', content: '来访者昵称：' + nickname + '\n\n' +
+      (profile ? '【当前档案】\n' + profile + '\n\n' : '【当前档案】\n暂无\n\n') +
+      '【最新对话】\n' + recentPairs.map(function (m) {
+        return (m.role === 'user' ? '来访者：' : '咨询师：') + m.content;
+      }).join('\n\n')
+    }
+  ];
+
+  fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + CONFIG.API_KEY
+    },
+    body: JSON.stringify({
+      model: CONFIG.MODEL,
+      messages: updateMessages,
+      temperature: 0.3,
+      max_tokens: 800
+    })
+  }).then(function (res) {
+    return res.json();
+  }).then(function (data) {
+    if (data.choices && data.choices.length > 0) {
+      var newProfile = data.choices[0].message.content;
+      saveProfile(newProfile);
+      console.log('[Memory] 用户画像已更新');
+    }
+  }).catch(function (e) {
+    console.error('[Memory] 画像更新失败:', e);
+  });
+}
+
+// ===== LOGIN =====
+var nicknameInput = document.getElementById('nicknameInput');
+var loginBtn = document.getElementById('loginBtn');
+
+nicknameInput.addEventListener('input', function () {
+  var hasValue = nicknameInput.value.trim().length > 0;
+  loginBtn.classList.toggle('active', hasValue);
+});
+
+nicknameInput.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); doLogin(); }
+});
+
+function doLogin() {
+  var name = nicknameInput.value.trim();
+  if (!name) return;
+  nickname = name;
+  localStorage.setItem('comfort_nickname', name);
+
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('chatPage').classList.add('visible');
+
+  initChat();
+}
+
+function doLogout() {
+  if (!confirm('退出后当前对话记录不会保留（但你的画像档案会保留），确认退出？')) return;
+  nickname = '';
+  chatHistory = [];
+  messageCountSinceUpdate = 0;
+  localStorage.removeItem('comfort_nickname');
+  document.getElementById('chatArea').innerHTML = '';
+  document.getElementById('chatPage').classList.remove('visible');
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('quickActions').style.display = '';
+  nicknameInput.value = '';
+  loginBtn.classList.remove('active');
+}
+
+// Auto-login
+(function () {
+  var saved = localStorage.getItem('comfort_nickname');
+  if (saved) {
+    nickname = saved;
+    nicknameInput.value = saved;
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('chatPage').classList.add('visible');
+    initChat();
+  }
+})();
+
+// ===== CHAT =====
+var chatArea = document.getElementById('chatArea');
+var msgInput = document.getElementById('msgInput');
+var sendBtn = document.getElementById('sendBtn');
+
+function initChat() {
+  chatHistory = [];
+  messageCountSinceUpdate = 0;
+
+  var now = new Date();
+  var timeStr = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate() + ' ' +
+    now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+
+  var dateDiv = document.createElement('div');
+  dateDiv.className = 'date-divider';
+  dateDiv.textContent = timeStr;
+  chatArea.appendChild(dateDiv);
+
+  var hour = now.getHours();
+  var greet = hour < 12 ? '早上好' : (hour < 18 ? '下午好' : '晚上好');
+
+  var profile = loadProfile();
+  var welcomeExtra = profile ? '我们又见面了。' : '如果你现在有什么不舒服的感受，或者遇到了让你困扰的事情，可以跟我聊聊。';
+
+  setTimeout(function () {
+    addBotMessage(greet + '，' + nickname + '。\n\n' + welcomeExtra + '\n\n我会认真听你说，也会给你一些真实的反馈。');
+  }, 400);
+}
+
+function addUserMessage(text) {
+  var initial = nickname ? nickname.charAt(0).toUpperCase() : '?';
+  var div = document.createElement('div');
+  div.className = 'message user';
+  div.innerHTML =
+    '<div class="msg-avatar">' + initial + '</div>' +
+    '<div class="bubble"></div>';
+  div.querySelector('.bubble').textContent = text;
+  chatArea.appendChild(div);
+  scrollToBottom();
+}
+
+function addBotMessage(text) {
+  var div = document.createElement('div');
+  div.className = 'message bot';
+  div.innerHTML =
+    '<div class="msg-avatar">🌿</div>' +
+    '<div class="bubble"></div>';
+  div.querySelector('.bubble').textContent = text;
+  chatArea.appendChild(div);
+  scrollToBottom();
+}
+
+function showTyping() {
+  var div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.id = 'typingIndicator';
+  div.innerHTML =
+    '<div class="msg-avatar">🌿</div>' +
+    '<div class="typing-wrap">' +
+      '<div class="typing-dots"><span></span><span></span><span></span></div>' +
+      '<div class="typing-label">思考中</div>' +
+    '</div>';
+  chatArea.appendChild(div);
+  scrollToBottom();
+}
+
+function hideTyping() {
+  var el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function scrollToBottom() {
+  requestAnimationFrame(function () {
+    chatArea.scrollTop = chatArea.scrollHeight;
+  });
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function updateSendBtn() {
+  var hasText = msgInput.value.trim().length > 0;
+  sendBtn.classList.toggle('active', hasText && !isProcessing);
+  sendBtn.disabled = !hasText || isProcessing;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    doSend();
+  }
+}
+
+function sendQuick(text) {
+  if (isProcessing) return;
+  msgInput.value = text;
+  doSend();
+}
+
+function doSend() {
+  var text = msgInput.value.trim();
+  if (!text || isProcessing) return;
+
+  isProcessing = true;
+  msgInput.value = '';
+  msgInput.style.height = 'auto';
+  msgInput.disabled = true;
+  updateSendBtn();
+
+  addUserMessage(text);
+
+  var quickEl = document.getElementById('quickActions');
+  if (quickEl) quickEl.style.display = 'none';
+
+  showTyping();
+
+  callAPI(text).then(function (reply) {
+    hideTyping();
+    addBotMessage(reply);
+    chatHistory.push(
+      { role: 'user', content: text },
+      { role: 'assistant', content: reply }
+    );
+
+    messageCountSinceUpdate++;
+    if (messageCountSinceUpdate >= CONFIG.PROFILE_UPDATE_INTERVAL) {
+      messageCountSinceUpdate = 0;
+      updateProfile();
+    }
+
+    isProcessing = false;
+    msgInput.disabled = false;
+    msgInput.focus();
+    updateSendBtn();
+  }).catch(function (err) {
+    hideTyping();
+    var errMsg = (err && err.message) ? err.message : String(err);
+    var display = '出了点问题: ' + errMsg;
+    if (errMsg.indexOf('401') !== -1 || errMsg.indexOf('auth') !== -1) {
+      display = '⚠️ API Key 无效，请检查配置。';
+    } else if (errMsg.indexOf('balance') !== -1 || errMsg.indexOf('402') !== -1 || errMsg.indexOf('Insufficient') !== -1) {
+      display = '⚠️ API 余额不足，请到 platform.deepseek.com 充值后再试。';
+    }
+    addBotMessage(display);
+    isProcessing = false;
+    msgInput.disabled = false;
+    updateSendBtn();
+  });
+}
+
+// ===== API =====
+function callAPI(userMessage) {
+  var systemPrompt = buildSystemPrompt();
+  var messages = [{ role: 'system', content: systemPrompt }];
+
+  var startIdx = Math.max(0, chatHistory.length - CONFIG.MAX_HISTORY * 2);
+  for (var i = startIdx; i < chatHistory.length; i++) {
+    messages.push(chatHistory[i]);
+  }
+  messages.push({ role: 'user', content: userMessage });
+
+  return fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + CONFIG.API_KEY
+    },
+    body: JSON.stringify({
+      model: CONFIG.MODEL,
+      messages: messages,
+      temperature: 0.8,
+      max_tokens: 1024,
+      top_p: 0.9
+    })
+  }).then(function (res) {
+    if (!res.ok) {
+      return res.json().then(function (data) {
+        var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+        throw new Error(msg);
+      }).catch(function (e) {
+        if (e.message && e.message !== 'HTTP ' + res.status) throw e;
+        throw new Error('HTTP ' + res.status);
+      });
+    }
+    return res.json();
+  }).then(function (data) {
+    if (data.choices && data.choices.length > 0) {
+      return data.choices[0].message.content;
+    }
+    throw new Error('返回数据格式异常');
+  });
+}
+
+// 页面关闭前做最后一次画像更新
+window.addEventListener('beforeunload', function () {
+  if (chatHistory.length > 0 && messageCountSinceUpdate > 0) {
+    updateProfile();
+  }
+});
+</script>
+</body>
+</html>
